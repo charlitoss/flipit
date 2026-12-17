@@ -4,6 +4,7 @@ import {
   SoundOffIcon,
   PaletteIcon,
   FullscreenIcon,
+  ExitFullscreenIcon,
   ShareIcon,
   BellIcon,
   PauseIcon,
@@ -23,6 +24,7 @@ interface Props {
   onTogglePause: () => void;
   onToggleAppearance: () => void;
   onFullscreen: () => void;
+  fullscreenActive: boolean;
   onToggleExport: () => void;
 }
 
@@ -44,6 +46,7 @@ export default function Toolbar({
   onTogglePause,
   onToggleAppearance,
   onFullscreen,
+  fullscreenActive,
   onToggleExport,
 }: Props) {
   // A quick pause control is only useful while the next-break countdown is
@@ -112,8 +115,13 @@ export default function Toolbar({
         >
           <PaletteIcon />
         </button>
-        <button className="icon-btn" title="Fullscreen" onClick={onFullscreen}>
-          <FullscreenIcon />
+        <button
+          className={"icon-btn" + (fullscreenActive ? " on" : "")}
+          title={fullscreenActive ? "Exit fullscreen" : "Fullscreen"}
+          aria-label={fullscreenActive ? "Exit fullscreen" : "Fullscreen"}
+          onClick={onFullscreen}
+        >
+          {fullscreenActive ? <ExitFullscreenIcon /> : <FullscreenIcon />}
         </button>
         <button className="icon-btn" title="Export & share" data-pop-trigger onClick={onToggleExport}>
           <ShareIcon />
