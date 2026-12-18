@@ -4,8 +4,11 @@ import {
   SoundOffIcon,
   PaletteIcon,
   FullscreenIcon,
+  ExitFullscreenIcon,
   ShareIcon,
   BellIcon,
+  PauseIcon,
+  PlayIcon,
   CalendarIcon,
 } from "./Icons";
 import BellCountdown from "./BellCountdown";
@@ -18,12 +21,15 @@ interface Props {
   sound: boolean;
   reminderOn: boolean;
   cal: CalendarApi;
+  pillBeat: boolean;
   onMode: (m: Mode) => void;
   onToggleSound: () => void;
   onToggleReminders: () => void;
+  onTogglePause: () => void;
   onToggleAgenda: () => void;
   onToggleAppearance: () => void;
   onFullscreen: () => void;
+  fullscreenActive: boolean;
   onToggleExport: () => void;
 }
 
@@ -39,15 +45,22 @@ export default function Toolbar({
   sound,
   reminderOn,
   cal,
+  pillBeat,
   onMode,
   onToggleSound,
   onToggleReminders,
+  onTogglePause,
   onToggleAgenda,
   onToggleAppearance,
   onFullscreen,
+  fullscreenActive,
   onToggleExport,
 }: Props) {
   const calOn = cal.settings.on && !!cal.settings.url;
+  // A quick pause control is only useful while the next-break countdown is
+  // running (not during a pending prompt or an active break).
+  const canPause = reminderOn && config.breakEnd === null && !config.breakPrompt;
+  const pauseLabel = config.reminderPaused ? "Resume reminders" : "Pause reminders";
   return (
     <div id="topbar">
       <div className="seg" id="modes">
@@ -69,22 +82,39 @@ export default function Toolbar({
         >
           {sound ? <SoundOnIcon /> : <SoundOffIcon />}
         </button>
-        <button
+        <div
           className={
             "icon-btn bell-btn" +
             (reminderOn ? " on bell-on" : "") +
-            (config.breakPrompt ? " bell-alert" : "")
+            (config.breakPrompt ? " bell-alert" : "") +
+            (pillBeat ? " bell-collapse" : "")
           }
-          title="Break reminders"
-          aria-label="Break reminders"
           data-pop-trigger
-          onClick={onToggleReminders}
         >
-          <BellIcon />
-          <span className="bell-cd-wrap">
-            <BellCountdown config={config} events={cal.events} />
-          </span>
-        </button>
+          <button
+            type="button"
+            className="bell-face"
+            title="Break reminders"
+            aria-label="Break reminders"
+            onClick={onToggleReminders}
+          >
+            <BellIcon />
+            <span className="bell-cd-wrap">
+              <BellCountdown config={config} events={cal.events} />
+            </span>
+          </button>
+          {canPause && (
+            <button
+              type="button"
+              className="bell-pause"
+              title={pauseLabel}
+              aria-label={pauseLabel}
+              onClick={onTogglePause}
+            >
+              {config.reminderPaused ? <PlayIcon /> : <PauseIcon />}
+            </button>
+          )}
+        </div>
         <button
           className={"icon-btn cal-btn" + (calOn ? " on cal-on" : "")}
           title="Today’s calendar"
@@ -105,8 +135,13 @@ export default function Toolbar({
         >
           <PaletteIcon />
         </button>
-        <button className="icon-btn" title="Fullscreen" onClick={onFullscreen}>
-          <FullscreenIcon />
+        <button
+          className={"icon-btn" + (fullscreenActive ? " on" : "")}
+          title={fullscreenActive ? "Exit fullscreen" : "Fullscreen"}
+          aria-label={fullscreenActive ? "Exit fullscreen" : "Fullscreen"}
+          onClick={onFullscreen}
+        >
+          {fullscreenActive ? <ExitFullscreenIcon /> : <FullscreenIcon />}
         </button>
         <button className="icon-btn" title="Export & share" data-pop-trigger onClick={onToggleExport}>
           <ShareIcon />

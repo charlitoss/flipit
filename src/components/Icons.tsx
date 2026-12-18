@@ -47,6 +47,14 @@ export function FullscreenIcon() {
   );
 }
 
+export function ExitFullscreenIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke}>
+      <path d="M8 3v3a2 2 0 0 1-2 2H3M16 3v3a2 2 0 0 0 2 2h3M8 21v-3a2 2 0 0 0-2-2H3M16 21v-3a2 2 0 0 1 2-2h3" />
+    </svg>
+  );
+}
+
 export function ShareIcon() {
   return (
     <svg viewBox="0 0 24 24" {...stroke}>
@@ -77,6 +85,15 @@ export function CalendarIcon() {
   );
 }
 
+export function PauseIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+      <rect x="6" y="5" width="4" height="14" rx="1.2" />
+      <rect x="14" y="5" width="4" height="14" rx="1.2" />
+    </svg>
+  );
+}
+
 export function GearIcon() {
   return (
     <svg viewBox="0 0 24 24" {...stroke}>
@@ -90,6 +107,14 @@ export function BackIcon() {
   return (
     <svg viewBox="0 0 24 24" {...stroke}>
       <polyline points="15 5 8 12 15 19" />
+    </svg>
+  );
+}
+
+export function PlayIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" stroke="none">
+      <path d="M8 5.5v13a1 1 0 0 0 1.5.87l10-6.5a1 1 0 0 0 0-1.74l-10-6.5A1 1 0 0 0 8 5.5z" />
     </svg>
   );
 }

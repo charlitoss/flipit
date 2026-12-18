@@ -18,7 +18,13 @@ import { Board } from "./lib/flipEngine";
 import { setFlipSound } from "./lib/flipEngine";
 import { tick, chime, unlockAudio } from "./lib/sound";
 import { showNotification } from "./lib/notify";
-import { withinReminderWindow } from "./lib/reminders";
+import { withinReminderWindow, nextBreakMs } from "./lib/reminders";
+import {
+  nativeFullscreenSupported,
+  fullscreenElement,
+  enterFullscreen,
+  exitFullscreen,
+} from "./lib/fullscreen";
 import { applyPaletteVars, isLightPalette, PALETTES, PALETTE_KEYS } from "./lib/palettes";
 import { applyFont } from "./lib/fonts";
 import { applyLed, LED_BY_KEY, LED_COLORS } from "./lib/led";
@@ -41,6 +47,12 @@ export default function App() {
   const [config, setConfig] = useState<Config>(INITIAL);
   const [openPop, setOpenPop] = useState<Pop>("none");
   const [replayNonce, setReplayNonce] = useState(0);
+  // Fullscreen: native where supported, else a CSS pseudo-fullscreen (iPhone).
+  const [nativeFs, setNativeFs] = useState(false);
+  const [pseudoFs, setPseudoFs] = useState(false);
+  // Brief collapse of the bell pill when a break starts (a visible "shrink").
+  const [pillBeat, setPillBeat] = useState(false);
+  const pillBeatTimer = useRef<number>();
 
   const boardRef = useRef<Board | null>(null);
   const openPopRef = useRef<Pop>(openPop);
@@ -190,6 +202,27 @@ export default function App() {
     setFlipSound(config.sound ? tick : null);
   }, [config.sound]);
 
+  // Blink the clock colon in sync with the seconds. We just toggle a body class
+  // on each half-second boundary; every board marks its ":" cells .clock-colon
+  // and the CSS fades them. Aligned to the wall clock so it tracks the seconds.
+  useEffect(() => {
+    if (config.mode !== "clock" || !config.colonBlink) {
+      document.body.classList.remove("colon-off");
+      return;
+    }
+    let timer: number | undefined;
+    const beat = () => {
+      const ms = Date.now() % 1000;
+      document.body.classList.toggle("colon-off", ms >= 500);
+      timer = window.setTimeout(beat, (ms < 500 ? 500 - ms : 1000 - ms) + 4);
+    };
+    beat();
+    return () => {
+      window.clearTimeout(timer);
+      document.body.classList.remove("colon-off");
+    };
+  }, [config.mode, config.colonBlink]);
+
   useLayoutEffect(() => {
     document.body.classList.toggle("embed", IS_EMBED);
     // Shared (non-embed) link: apply once, then clean the URL so the visitor's
@@ -212,9 +245,33 @@ export default function App() {
   }, []);
 
   const fullscreen = useCallback(() => {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-    else document.exitFullscreen?.();
+    if (nativeFullscreenSupported()) {
+      if (fullscreenElement()) exitFullscreen();
+      else enterFullscreen();
+    } else {
+      // iPhone Safari has no element Fullscreen API — fall back to an
+      // immersive CSS layer that fills the dynamic viewport.
+      setPseudoFs((v) => !v);
+    }
   }, []);
+
+  // Keep the toolbar icon in sync with the real fullscreen state (incl. Esc /
+  // the OS leaving fullscreen). webkit-prefixed event covers Safari.
+  useEffect(() => {
+    const sync = () => setNativeFs(!!fullscreenElement());
+    document.addEventListener("fullscreenchange", sync);
+    document.addEventListener("webkitfullscreenchange", sync);
+    return () => {
+      document.removeEventListener("fullscreenchange", sync);
+      document.removeEventListener("webkitfullscreenchange", sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.body.classList.toggle("pseudo-fs", pseudoFs);
+  }, [pseudoFs]);
+
+  const fsActive = nativeFs || pseudoFs;
 
   // Bump a nonce to replay the airport flutter for the current message.
   const replayMessage = useCallback(() => setReplayNonce((n) => n + 1), []);
@@ -237,8 +294,8 @@ export default function App() {
     const everyMs = Math.max(1, config.reminderEvery) * 60_000;
     const id = window.setInterval(() => {
       const c = configRef.current;
-      // Don't nag while a prompt is up or a break is in progress.
-      if (c.breakPrompt || c.breakEnd !== null) return;
+      // Don't nag while paused, a prompt is up, or a break is in progress.
+      if (c.reminderPaused || c.breakPrompt || c.breakEnd !== null) return;
       const last = c.reminderLast || Date.now();
       if (Date.now() - last < everyMs) return;
       // Respect the active-hours window; just slide the anchor while off-hours.
@@ -278,7 +335,26 @@ export default function App() {
     unlockAudio(); // user gesture — lets the end-of-break chime play later
     const len = Math.max(1, configRef.current.breakLength);
     update({ breakPrompt: false, breakEnd: Date.now() + len * 60_000 });
+    // Dismiss the dropdown and play a quick collapse so the widget visibly
+    // shrinks from the wide prompt down to the compact break timer.
+    setOpenPop("none");
+    setPillBeat(true);
+    window.clearTimeout(pillBeatTimer.current);
+    pillBeatTimer.current = window.setTimeout(() => setPillBeat(false), 320);
   }, [update]);
+
+  // Quick pause / resume of the next-break countdown from the bell pill.
+  const togglePauseReminders = useCallback(() => {
+    setConfig((c) => {
+      if (c.reminderPaused) {
+        // Resume: re-anchor so the frozen remaining time keeps counting down.
+        const everyMs = Math.max(1, c.reminderEvery) * 60_000;
+        const left = Math.min(everyMs, Math.max(0, c.reminderPausedLeft));
+        return { ...c, reminderPaused: false, reminderLast: Date.now() - (everyMs - left) };
+      }
+      return { ...c, reminderPaused: true, reminderPausedLeft: nextBreakMs(c) };
+    });
+  }, []);
   const skipBreak = useCallback(() => {
     // Skipped: the next interval starts right now. Close the dropdown so we
     // don't snap from the prompt straight to the settings view.
@@ -290,6 +366,16 @@ export default function App() {
     update({ breakEnd: null, reminderLast: Date.now() });
     setOpenPop("none");
   }, [update]);
+
+  // Surface the prompt: when a break becomes pending, auto-open the bell
+  // dropdown (and wake the chrome) so Take a break / Skip are visible without a
+  // click. Runs only on the transition into the prompt, so the user can still
+  // close it; the pulsing pill keeps flagging it.
+  useEffect(() => {
+    if (IS_EMBED || !config.breakPrompt) return;
+    setOpenPop("reminders");
+    document.body.classList.remove("idle");
+  }, [config.breakPrompt]);
 
   // ----- Keyboard shortcuts (skip in embed) -----
   useEffect(() => {
@@ -317,7 +403,10 @@ export default function App() {
   // is open or while interacting with the on-screen controls. -----
   useEffect(() => {
     if (IS_EMBED) return;
-    document.body.classList.add("idle"); // hidden until the first movement
+    // Hidden until the first movement — unless a break prompt is already
+    // pending (e.g. restored on reload), in which case the auto-opened
+    // dropdown needs the chrome visible.
+    if (!configRef.current.breakPrompt) document.body.classList.add("idle");
     let t: number | undefined;
     const interacting = () => {
       if (openPopRef.current !== "none") return true;
@@ -404,12 +493,15 @@ export default function App() {
             sound={config.sound}
             reminderOn={config.reminderOn}
             cal={cal}
+            pillBeat={pillBeat}
             onMode={onMode}
             onToggleSound={toggleSound}
             onToggleReminders={() => togglePop("reminders")}
+            onTogglePause={togglePauseReminders}
             onToggleAgenda={() => togglePop("agenda")}
             onToggleAppearance={() => togglePop("palette")}
             onFullscreen={fullscreen}
+            fullscreenActive={fsActive}
             onToggleExport={() => togglePop("export")}
           />
 
@@ -417,7 +509,10 @@ export default function App() {
             config={config}
             onClockFormat={(clockFormat) => update({ clockFormat })}
             onClockSeconds={(clockSeconds) => update({ clockSeconds })}
+            onColonBlink={(colonBlink) => update({ colonBlink })}
             onStartCountdown={startCountdown}
+            onClearCountdown={() => update({ cdEnd: null, cdTarget: null })}
+            onCdDone={(cdDone) => update({ cdDone })}
             onMessageChange={(message) => update({ message })}
             onReplay={replayMessage}
           />
@@ -472,8 +567,8 @@ export default function App() {
                 if (reminderOn) unlockAudio();
                 update(
                   reminderOn
-                    ? { reminderOn, reminderLast: Date.now() }
-                    : { reminderOn, breakPrompt: false, breakEnd: null }
+                    ? { reminderOn, reminderLast: Date.now(), reminderPaused: false }
+                    : { reminderOn, breakPrompt: false, breakEnd: null, reminderPaused: false }
                 );
               }}
               onEvery={(reminderEvery) => update({ reminderEvery })}

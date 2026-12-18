@@ -1,6 +1,7 @@
 import { MutableRefObject, useCallback, useEffect, useRef, useState } from "react";
 import { Board } from "../lib/flipEngine";
 import { renderClock, renderCountdown, renderMessage } from "../lib/display";
+import { alignedInterval } from "../lib/clockTick";
 import { alarm } from "../lib/sound";
 import type { Config } from "../lib/config";
 
@@ -56,17 +57,16 @@ export default function FlipBoard({
     const run = () => renderClock(board, config.clockFormat, config.clockSeconds, setCaption);
     board.forceRelayout(); // format/seconds changes rebuild for a clean swap
     run();
-    const id = window.setInterval(run, 250);
-    return () => window.clearInterval(id);
+    return alignedInterval(run, 250);
   }, [config.mode, config.clockFormat, config.clockSeconds, boardRef, setCaption]);
 
-  // Countdown loop. The board holds at 00:00:00 once finished; the alarm fires
-  // once, on the transition to zero (not if it loads already expired).
+  // Countdown loop. Reveals the end message once finished; the alarm fires once,
+  // on the transition to zero (not if it loads already expired).
   useEffect(() => {
     if (config.mode !== "countdown") return;
     const board = boardRef.current;
     if (!board) return;
-    const cd = { cdEnd: config.cdEnd, cdDuration: config.cdDuration };
+    const cd = { cdEnd: config.cdEnd, cdDuration: config.cdDuration, cdDone: config.cdDone };
     let sawRunning = false;
     let firedAlarm = false;
     const run = () => {
@@ -80,9 +80,8 @@ export default function FlipBoard({
     };
     board.forceRelayout();
     run();
-    const id = window.setInterval(run, 250);
-    return () => window.clearInterval(id);
-  }, [config.mode, config.cdEnd, config.cdDuration, boardRef, setCaption]);
+    return alignedInterval(run, 250);
+  }, [config.mode, config.cdEnd, config.cdDuration, config.cdDone, boardRef, setCaption]);
 
   // Message: render on text change without forcing a relayout (so only the
   // changed letters flip). A replayNonce bump forces a full rebuild + flutter.
