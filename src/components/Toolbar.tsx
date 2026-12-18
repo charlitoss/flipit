@@ -10,6 +10,7 @@ import {
   PauseIcon,
   PlayIcon,
   CalendarIcon,
+  MenuIcon,
 } from "./Icons";
 import BellCountdown from "./BellCountdown";
 import CalendarPill from "./CalendarPill";
@@ -31,6 +32,9 @@ interface Props {
   onFullscreen: () => void;
   fullscreenActive: boolean;
   onToggleExport: () => void;
+  /** Phones only: opens the menu that holds the other buttons. */
+  onToggleMenu: () => void;
+  menuOpen: boolean;
 }
 
 const MODES: { key: Mode; label: string }[] = [
@@ -55,6 +59,8 @@ export default function Toolbar({
   onFullscreen,
   fullscreenActive,
   onToggleExport,
+  onToggleMenu,
+  menuOpen,
 }: Props) {
   const calOn = cal.settings.on && !!cal.settings.url;
   // A quick pause control is only useful while the next-break countdown is
@@ -76,7 +82,7 @@ export default function Toolbar({
       </div>
       <div className="tools">
         <button
-          className={"icon-btn" + (sound ? " on" : "")}
+          className={"icon-btn in-menu" + (sound ? " on" : "")}
           title={sound ? "Sound on" : "Sound off"}
           onClick={onToggleSound}
         >
@@ -116,7 +122,7 @@ export default function Toolbar({
           )}
         </div>
         <button
-          className={"icon-btn cal-btn" + (calOn ? " on cal-on" : "")}
+          className={"icon-btn in-menu cal-btn" + (calOn ? " on cal-on" : "")}
           title="Today’s calendar"
           aria-label="Today’s calendar"
           data-pop-trigger
@@ -128,7 +134,7 @@ export default function Toolbar({
           </span>
         </button>
         <button
-          className="icon-btn"
+          className="icon-btn in-menu"
           title="Color &amp; font"
           data-pop-trigger
           onClick={onToggleAppearance}
@@ -136,15 +142,25 @@ export default function Toolbar({
           <PaletteIcon />
         </button>
         <button
-          className={"icon-btn" + (fullscreenActive ? " on" : "")}
+          className={"icon-btn in-menu" + (fullscreenActive ? " on" : "")}
           title={fullscreenActive ? "Exit fullscreen" : "Fullscreen"}
           aria-label={fullscreenActive ? "Exit fullscreen" : "Fullscreen"}
           onClick={onFullscreen}
         >
           {fullscreenActive ? <ExitFullscreenIcon /> : <FullscreenIcon />}
         </button>
-        <button className="icon-btn" title="Export & share" data-pop-trigger onClick={onToggleExport}>
+        <button className="icon-btn in-menu" title="Export & share" data-pop-trigger onClick={onToggleExport}>
           <ShareIcon />
+        </button>
+        <button
+          className={"icon-btn menu-btn" + (menuOpen ? " on" : "")}
+          title="Menu"
+          aria-label="Menu"
+          aria-expanded={menuOpen}
+          data-pop-trigger
+          onClick={onToggleMenu}
+        >
+          <MenuIcon />
         </button>
 
       </div>

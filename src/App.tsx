@@ -12,6 +12,7 @@ import ExportPopover from "./components/ExportPopover";
 import RemindersPopover from "./components/RemindersPopover";
 import AgendaPopover from "./components/AgendaPopover";
 import FeedbackPopover from "./components/FeedbackPopover";
+import MenuPopover from "./components/MenuPopover";
 import { FeedbackIcon } from "./components/Icons";
 import Toast from "./components/Toast";
 import { useCalendar } from "./hooks/useCalendar";
@@ -43,7 +44,7 @@ import {
 
 const { config: INITIAL, isEmbed: IS_EMBED, hadUrlCfg: HAD_URL_CFG } = getInitial();
 
-type Pop = "none" | "palette" | "export" | "reminders" | "agenda" | "feedback";
+type Pop = "none" | "palette" | "export" | "reminders" | "agenda" | "feedback" | "menu";
 
 export default function App() {
   const [config, setConfig] = useState<Config>(INITIAL);
@@ -509,6 +510,8 @@ export default function App() {
             onFullscreen={fullscreen}
             fullscreenActive={fsActive}
             onToggleExport={() => togglePop("export")}
+            onToggleMenu={() => togglePop("menu")}
+            menuOpen={openPop === "menu"}
           />
 
           <ModeControls
@@ -605,6 +608,21 @@ export default function App() {
           {openPop === "agenda" && <AgendaPopover cal={cal} />}
 
           {openPop === "feedback" && <FeedbackPopover />}
+          {openPop === "menu" && (
+            <MenuPopover
+              sound={config.sound}
+              fullscreenActive={fsActive}
+              onToggleSound={toggleSound}
+              onAgenda={() => setOpenPop("agenda")}
+              onAppearance={() => setOpenPop("palette")}
+              onFullscreen={() => {
+                setOpenPop("none");
+                fullscreen();
+              }}
+              onExport={() => setOpenPop("export")}
+              onFeedback={() => setOpenPop("feedback")}
+            />
+          )}
 
           {toast && <Toast title={toast.title} body={toast.body} />}
         </>
