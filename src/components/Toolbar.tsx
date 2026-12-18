@@ -9,19 +9,24 @@ import {
   BellIcon,
   PauseIcon,
   PlayIcon,
+  CalendarIcon,
 } from "./Icons";
 import BellCountdown from "./BellCountdown";
+import CalendarPill from "./CalendarPill";
+import type { CalendarApi } from "../hooks/useCalendar";
 
 interface Props {
   config: Config;
   mode: Mode;
   sound: boolean;
   reminderOn: boolean;
+  cal: CalendarApi;
   pillBeat: boolean;
   onMode: (m: Mode) => void;
   onToggleSound: () => void;
   onToggleReminders: () => void;
   onTogglePause: () => void;
+  onToggleAgenda: () => void;
   onToggleAppearance: () => void;
   onFullscreen: () => void;
   fullscreenActive: boolean;
@@ -39,16 +44,19 @@ export default function Toolbar({
   mode,
   sound,
   reminderOn,
+  cal,
   pillBeat,
   onMode,
   onToggleSound,
   onToggleReminders,
   onTogglePause,
+  onToggleAgenda,
   onToggleAppearance,
   onFullscreen,
   fullscreenActive,
   onToggleExport,
 }: Props) {
+  const calOn = cal.settings.on && !!cal.settings.url;
   // A quick pause control is only useful while the next-break countdown is
   // running (not during a pending prompt or an active break).
   const canPause = reminderOn && config.breakEnd === null && !config.breakPrompt;
@@ -92,7 +100,7 @@ export default function Toolbar({
           >
             <BellIcon />
             <span className="bell-cd-wrap">
-              <BellCountdown config={config} />
+              <BellCountdown config={config} events={cal.events} />
             </span>
           </button>
           {canPause && (
@@ -107,6 +115,18 @@ export default function Toolbar({
             </button>
           )}
         </div>
+        <button
+          className={"icon-btn cal-btn" + (calOn ? " on cal-on" : "")}
+          title="Today’s calendar"
+          aria-label="Today’s calendar"
+          data-pop-trigger
+          onClick={onToggleAgenda}
+        >
+          <CalendarIcon />
+          <span className="cal-cd-wrap">
+            <CalendarPill cal={cal} />
+          </span>
+        </button>
         <button
           className="icon-btn"
           title="Color &amp; font"
