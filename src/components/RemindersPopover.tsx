@@ -96,6 +96,13 @@ export default function RemindersPopover({
             Skip
           </button>
         </div>
+        <div className="break-off-row">
+          Change the interval anytime from the bell, or{" "}
+          <button className="break-off" onClick={() => onToggle(false)}>
+            turn reminders off
+          </button>
+          .
+        </div>
       </div>
     );
   }

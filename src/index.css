@@ -1939,3 +1939,22 @@ body.embed #stage {
     padding: 0;
   }
 }
+
+/* "Turn reminders off" hint under the break prompt */
+.break-off-row {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0.6;
+}
+.break-off {
+  all: unset;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.break-off:hover,
+.break-off:focus-visible {
+  opacity: 1;
+  color: var(--accent);
+}
