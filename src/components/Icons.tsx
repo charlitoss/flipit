@@ -65,6 +65,14 @@ export function ShareIcon() {
   );
 }
 
+export function FeedbackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke}>
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z" />
+    </svg>
+  );
+}
+
 export function BellIcon() {
   return (
     <svg viewBox="0 0 24 24" {...stroke}>

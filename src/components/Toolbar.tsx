@@ -10,6 +10,7 @@ import {
   PauseIcon,
   PlayIcon,
   CalendarIcon,
+  FeedbackIcon,
 } from "./Icons";
 import BellCountdown from "./BellCountdown";
 import CalendarPill from "./CalendarPill";
@@ -31,6 +32,7 @@ interface Props {
   onFullscreen: () => void;
   fullscreenActive: boolean;
   onToggleExport: () => void;
+  onToggleFeedback: () => void;
 }
 
 const MODES: { key: Mode; label: string }[] = [
@@ -55,6 +57,7 @@ export default function Toolbar({
   onFullscreen,
   fullscreenActive,
   onToggleExport,
+  onToggleFeedback,
 }: Props) {
   const calOn = cal.settings.on && !!cal.settings.url;
   // A quick pause control is only useful while the next-break countdown is
@@ -145,6 +148,15 @@ export default function Toolbar({
         </button>
         <button className="icon-btn" title="Export & share" data-pop-trigger onClick={onToggleExport}>
           <ShareIcon />
+        </button>
+        <button
+          className="icon-btn"
+          title="Send feedback"
+          aria-label="Send feedback"
+          data-pop-trigger
+          onClick={onToggleFeedback}
+        >
+          <FeedbackIcon />
         </button>
       </div>
     </div>

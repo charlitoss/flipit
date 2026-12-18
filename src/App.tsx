@@ -11,6 +11,7 @@ import AppearancePopover from "./components/AppearancePopover";
 import ExportPopover from "./components/ExportPopover";
 import RemindersPopover from "./components/RemindersPopover";
 import AgendaPopover from "./components/AgendaPopover";
+import FeedbackPopover from "./components/FeedbackPopover";
 import Toast from "./components/Toast";
 import { useCalendar } from "./hooks/useCalendar";
 import { isBusyAt } from "./lib/calendar";
@@ -41,7 +42,7 @@ import {
 
 const { config: INITIAL, isEmbed: IS_EMBED, hadUrlCfg: HAD_URL_CFG } = getInitial();
 
-type Pop = "none" | "palette" | "export" | "reminders" | "agenda";
+type Pop = "none" | "palette" | "export" | "reminders" | "agenda" | "feedback";
 
 export default function App() {
   const [config, setConfig] = useState<Config>(INITIAL);
@@ -507,6 +508,7 @@ export default function App() {
             onFullscreen={fullscreen}
             fullscreenActive={fsActive}
             onToggleExport={() => togglePop("export")}
+            onToggleFeedback={() => togglePop("feedback")}
           />
 
           <ModeControls
@@ -586,6 +588,8 @@ export default function App() {
           )}
 
           {openPop === "agenda" && <AgendaPopover cal={cal} />}
+
+          {openPop === "feedback" && <FeedbackPopover />}
 
           {toast && <Toast title={toast.title} body={toast.body} />}
         </>

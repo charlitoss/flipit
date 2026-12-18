@@ -17,6 +17,7 @@ The split-flap mechanism is a small, framework-agnostic TypeScript engine (imper
 - **10 color palettes** — Onyx, Slate, Midnight, Forest, Crimson, Synthwave, Amber (dark) + Departures, Paper, Mint (light)
 - **6 board fonts** (Google Fonts) across clean, condensed (Oswald, Archivo Narrow) and modern (Orbitron, Bungee) styles
 - **Realistic flip animation** — 3D fold with hinge line, highlights and shadows
+- **Feedback** — a speech-bubble button opens a one-field form; messages are emailed to the site owner through [Web3Forms](https://web3forms.com). The destination address lives in Web3Forms, not in this repo: set `VITE_WEB3FORMS_KEY` (the access key Web3Forms emails you) in the Vercel project's environment variables and redeploy. Without it the form says feedback isn't set up
 - **Export & share**
   - **Shareable link** — the full display state is encoded into a short URL (`#s=…`)
   - **Embed widget** — copy-paste `<iframe>` that renders a clean, chrome-free board (the link's `&e=1` flag)
