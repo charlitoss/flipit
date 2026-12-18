@@ -39,7 +39,12 @@ import {
   baseURL,
 } from "./lib/config";
 
-const { config: INITIAL, isEmbed: IS_EMBED, hadUrlCfg: HAD_URL_CFG } = getInitial();
+const {
+  config: INITIAL,
+  isEmbed: IS_EMBED,
+  isScreensaver: IS_SCREENSAVER,
+  hadUrlCfg: HAD_URL_CFG,
+} = getInitial();
 
 type Pop = "none" | "palette" | "export" | "reminders" | "agenda";
 
@@ -225,6 +230,7 @@ export default function App() {
 
   useLayoutEffect(() => {
     document.body.classList.toggle("embed", IS_EMBED);
+    document.body.classList.toggle("screensaver", IS_SCREENSAVER);
     // Shared (non-embed) link: apply once, then clean the URL so the visitor's
     // own later tweaks (saved locally) win on refresh.
     if (!IS_EMBED && HAD_URL_CFG) {
@@ -234,6 +240,21 @@ export default function App() {
         /* ignore */
       }
     }
+  }, []);
+
+  // ----- Screensaver drift -----
+  // Nudge the board a few pixels every minute so no pixel stays lit in one
+  // place for hours (screen burn-in), the way classic screensavers wander.
+  useEffect(() => {
+    if (!IS_SCREENSAVER) return;
+    const style = document.body.style;
+    const move = () => {
+      const r = () => (Math.random() * 2 - 1).toFixed(2);
+      style.setProperty("--ss-x", `${r()}vw`);
+      style.setProperty("--ss-y", `${r()}vh`);
+    };
+    const id = window.setInterval(move, 60_000);
+    return () => window.clearInterval(id);
   }, []);
 
   // ----- Toolbar actions -----
@@ -548,6 +569,7 @@ export default function App() {
             <ExportPopover
               link={exportData.link}
               embed={exportData.embed}
+              screensaver={exportData.screensaver}
               onDownload={() => downloadImage(config, boardRef.current)}
             />
           )}
