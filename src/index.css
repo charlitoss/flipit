@@ -1833,8 +1833,7 @@ body.light .cal-source-url {
 }
 
 /* ---------- Export / share popover ---------- */
-#exportPop,
-#feedbackPop {
+#exportPop {
   position: fixed;
   top: 64px;
   right: clamp(16px, 3vw, 32px);
@@ -1960,7 +1959,42 @@ body.embed #stage {
   color: var(--accent);
 }
 
-/* ---------- Feedback popover ---------- */
+/* ---------- Feedback (bottom-right corner) ---------- */
+#feedbackBtn {
+  position: fixed;
+  right: clamp(16px, 3vw, 32px);
+  bottom: 16px;
+  z-index: 20;
+  transition: opacity 0.4s ease, transform 0.4s ease, background 0.2s, color 0.2s;
+}
+body.idle #feedbackBtn {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+#feedbackPop {
+  position: fixed;
+  right: clamp(16px, 3vw, 32px);
+  bottom: 68px;
+  width: min(360px, calc(100vw - 32px));
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: 18px;
+  padding: 20px;
+  z-index: 26;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  transform-origin: bottom right;
+  animation: pop-in 0.2s ease;
+}
+/* On narrow screens the bottom controls card spans the width; keep it clear
+   of the corner button. */
+@media (max-width: 720px) {
+  #modeControls {
+    padding: 0 64px;
+  }
+}
 #feedbackPop h3 {
   font-size: 12px;
   text-transform: uppercase;

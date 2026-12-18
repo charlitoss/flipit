@@ -12,6 +12,7 @@ import ExportPopover from "./components/ExportPopover";
 import RemindersPopover from "./components/RemindersPopover";
 import AgendaPopover from "./components/AgendaPopover";
 import FeedbackPopover from "./components/FeedbackPopover";
+import { FeedbackIcon } from "./components/Icons";
 import Toast from "./components/Toast";
 import { useCalendar } from "./hooks/useCalendar";
 import { isBusyAt } from "./lib/calendar";
@@ -416,7 +417,7 @@ export default function App() {
     const interacting = () => {
       if (openPopRef.current !== "none") return true;
       const ae = document.activeElement as HTMLElement | null;
-      return !!ae?.closest?.("#topbar, #modeControls, .popover");
+      return !!ae?.closest?.("#topbar, #modeControls, #feedbackBtn, .popover");
     };
     const schedule = () => {
       window.clearTimeout(t);
@@ -508,7 +509,6 @@ export default function App() {
             onFullscreen={fullscreen}
             fullscreenActive={fsActive}
             onToggleExport={() => togglePop("export")}
-            onToggleFeedback={() => togglePop("feedback")}
           />
 
           <ModeControls
@@ -589,6 +589,18 @@ export default function App() {
 
           {openPop === "agenda" && <AgendaPopover cal={cal} />}
 
+          {/* Feedback sits on its own in the bottom-right corner, out of the
+              busy top bar, and fades with the rest of the controls when idle. */}
+          <button
+            id="feedbackBtn"
+            className={"icon-btn" + (openPop === "feedback" ? " on" : "")}
+            title="Send feedback"
+            aria-label="Send feedback"
+            data-pop-trigger
+            onClick={() => togglePop("feedback")}
+          >
+            <FeedbackIcon />
+          </button>
           {openPop === "feedback" && <FeedbackPopover />}
 
           {toast && <Toast title={toast.title} body={toast.body} />}
