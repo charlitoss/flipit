@@ -64,8 +64,8 @@ export const DEFAULT_CONFIG: Config = {
   cdEnd: null,
   cdDone: "TIMES UP",
   message: "HELLO WORLD",
-  reminderOn: false,
-  reminderEvery: 30,
+  reminderOn: true, // on by default (every 45 min) so the feature is discoverable
+  reminderEvery: 45,
   reminderLabel: "Stand up and move",
   reminderLast: 0,
   reminderWindow: false,
@@ -203,7 +203,28 @@ export function getInitial(): Initial {
     config.palette = legacy.theme === "light" ? "departures" : "onyx";
   }
   delete (config as unknown as Record<string, unknown>).theme;
+  if (!isEmbed) applyReminderDefault(config);
   return { config, isEmbed, hadUrlCfg: !!urlCfg };
+}
+
+// Break reminders are on by default (every 45 min). A visitor who has never
+// switched them on has reminderLast === 0 (turning them on always sets it), so
+// a saved "off" from before this default existed is treated as untouched and
+// switched on too. Anyone who has turned reminders on and later off keeps
+// their choice, because reminderLast is no longer 0 for them.
+function applyReminderDefault(config: Config): void {
+  const now = Date.now();
+  if (!config.reminderOn && !config.reminderLast) {
+    config.reminderOn = true;
+    config.reminderEvery = 45;
+  }
+  if (!config.reminderOn) return;
+  // Start counting from this visit: a stale anchor from an earlier session
+  // would otherwise pop a break prompt a few seconds after the page loads.
+  const everyMs = Math.max(1, config.reminderEvery) * 60_000;
+  if (!config.reminderLast || (!config.breakPrompt && config.breakEnd === null && !config.reminderPaused && now - config.reminderLast > everyMs)) {
+    config.reminderLast = now;
+  }
 }
 
 // ---------- Share URLs ----------

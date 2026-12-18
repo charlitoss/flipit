@@ -309,7 +309,11 @@ export default function App() {
       // fires the moment you're free. Back-to-back meetings therefore produce
       // one break when the block ends, not a queue of them.
       if (isBusyAt(calEventsRef.current)) return;
-      playAlert("Time for a break", c.reminderLabel || "Stand up and move", chime);
+      playAlert(
+        "Time for a break",
+        `${c.reminderLabel || "Stand up and move"}. Change or turn off reminders from the bell in Flipit.`,
+        chime
+      );
       update({ breakPrompt: true });
     }, 5000);
     return () => window.clearInterval(id);
