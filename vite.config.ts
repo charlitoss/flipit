@@ -72,6 +72,14 @@ function apiDev(): Plugin {
 
 // Relative base so the build works locally, from file://, and when served
 // from a sub-path like GitHub Pages (https://user.github.io/flipit/).
+// Say in the build log whether the feedback form's key was available, without
+// printing it, so a missing Vercel environment variable is easy to spot.
+const feedbackKeySet = !!process.env.VITE_WEB3FORMS_KEY;
+console.log(
+  `[flipit] VITE_WEB3FORMS_KEY ${feedbackKeySet ? "found" : "NOT found"} for this build` +
+    (process.env.VERCEL_ENV ? ` (Vercel environment: ${process.env.VERCEL_ENV})` : "")
+);
+
 export default defineConfig({
   base: "./",
   plugins: [react(), apiDev()],
