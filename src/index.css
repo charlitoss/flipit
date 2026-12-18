@@ -1960,22 +1960,18 @@ body.embed #stage {
 }
 
 /* ---------- Feedback (bottom-right corner) ---------- */
+/* Lives inside #modeControls, so it fades with the bar when idle and stays
+   vertically centred on the controls card whatever its height. */
 #feedbackBtn {
-  position: fixed;
+  position: absolute;
   right: clamp(16px, 3vw, 32px);
-  bottom: 16px;
-  z-index: 20;
-  transition: opacity 0.4s ease, transform 0.4s ease, background 0.2s, color 0.2s;
-}
-body.idle #feedbackBtn {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(8px);
+  top: 50%;
+  margin-top: -20px;
 }
 #feedbackPop {
   position: fixed;
   right: clamp(16px, 3vw, 32px);
-  bottom: 68px;
+  bottom: 96px;
   width: min(360px, calc(100vw - 32px));
   background: var(--ui-panel);
   border: 1px solid var(--ui-border);

@@ -521,6 +521,21 @@ export default function App() {
             onCdDone={(cdDone) => update({ cdDone })}
             onMessageChange={(message) => update({ message })}
             onReplay={replayMessage}
+            trailing={
+              /* Feedback sits on its own at the right end of the bottom bar,
+                 level with the controls card, out of the busy top bar. It
+                 fades with the bar when idle. */
+              <button
+                id="feedbackBtn"
+                className={"icon-btn" + (openPop === "feedback" ? " on" : "")}
+                title="Send feedback"
+                aria-label="Send feedback"
+                data-pop-trigger
+                onClick={() => togglePop("feedback")}
+              >
+                <FeedbackIcon />
+              </button>
+            }
           />
 
           {openPop === "palette" && (
@@ -589,18 +604,6 @@ export default function App() {
 
           {openPop === "agenda" && <AgendaPopover cal={cal} />}
 
-          {/* Feedback sits on its own in the bottom-right corner, out of the
-              busy top bar, and fades with the rest of the controls when idle. */}
-          <button
-            id="feedbackBtn"
-            className={"icon-btn" + (openPop === "feedback" ? " on" : "")}
-            title="Send feedback"
-            aria-label="Send feedback"
-            data-pop-trigger
-            onClick={() => togglePop("feedback")}
-          >
-            <FeedbackIcon />
-          </button>
           {openPop === "feedback" && <FeedbackPopover />}
 
           {toast && <Toast title={toast.title} body={toast.body} />}

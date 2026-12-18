@@ -1,9 +1,11 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Config } from "../lib/config";
 import { ReplayIcon } from "./Icons";
 
 interface Props {
   config: Config;
+  /** Shown at the right end of the bar, centred on the card (the feedback button). */
+  trailing?: ReactNode;
   onClockFormat: (f: "12" | "24") => void;
   onClockSeconds: (v: boolean) => void;
   onColonBlink: (v: boolean) => void;
@@ -177,6 +179,7 @@ export default function ModeControls(props: Props) {
         {props.config.mode === "countdown" && <CountdownControls {...props} />}
         {props.config.mode === "message" && <MessageControls {...props} />}
       </div>
+      {props.trailing}
     </div>
   );
 }
