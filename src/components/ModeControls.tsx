@@ -4,7 +4,7 @@ import { ReplayIcon } from "./Icons";
 
 interface Props {
   config: Config;
-  /** Shown at the right end of the bar, centred on the card (the feedback button). */
+  /** Shown at the right end of the bar, level with the card (the feedback button). */
   trailing?: ReactNode;
   onClockFormat: (f: "12" | "24") => void;
   onClockSeconds: (v: boolean) => void;
@@ -20,7 +20,7 @@ function ClockControls({ config, onClockFormat, onClockSeconds, onColonBlink }: 
   return (
     <>
       <div className="ctl-group">
-        <span className="ctl-label">Format</span>
+        <span className="ctl-label ctl-label-format">Format</span>
         <div className="seg inline-seg">
           <button
             className={config.clockFormat === "24" ? "active" : ""}
@@ -37,7 +37,10 @@ function ClockControls({ config, onClockFormat, onClockSeconds, onColonBlink }: 
         </div>
       </div>
       <div className="ctl-group">
-        <span className="ctl-label">Seconds</span>
+        <span className="ctl-label">
+          <span className="lbl-long">Seconds</span>
+          <span className="lbl-short">Sec</span>
+        </span>
         <label className="switch">
           <input
             type="checkbox"
@@ -48,7 +51,10 @@ function ClockControls({ config, onClockFormat, onClockSeconds, onColonBlink }: 
         </label>
       </div>
       <div className="ctl-group">
-        <span className="ctl-label">Blink colon</span>
+        <span className="ctl-label">
+          <span className="lbl-long">Blink colon</span>
+          <span className="lbl-short">Blink</span>
+        </span>
         <label className="switch">
           <input
             type="checkbox"

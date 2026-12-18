@@ -1984,11 +1984,76 @@ body.embed #stage {
   transform-origin: bottom right;
   animation: pop-in 0.2s ease;
 }
-/* On narrow screens the bottom controls card spans the width; keep it clear
-   of the corner button. */
+/* Short labels only show on phones (see the 560px block below). */
+.lbl-short {
+  display: none;
+}
+
+/* Narrower screens: the feedback button stops floating at the far right and
+   sits right after the controls card, and the two are centred together so
+   the card gets the full width and stays on one line where it can. */
 @media (max-width: 720px) {
   #modeControls {
-    padding: 0 64px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+  }
+  #modeControls .controls-card {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  #feedbackBtn {
+    position: static;
+    margin-top: 0;
+    flex: none;
+  }
+}
+
+/* Phones: centre the top bar's rows, and tighten the bottom card so the
+   clock options fit on one line next to the feedback button. */
+@media (max-width: 560px) {
+  #topbar {
+    justify-content: center;
+    row-gap: 10px;
+  }
+  #topbar .tools {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .controls-card {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  .controls-card .ctl-group {
+    gap: 6px;
+  }
+  .controls-card .ctl-label {
+    font-size: 10px;
+    padding-left: 0;
+  }
+  /* 24h / 12h explains itself; the other two get short names. */
+  .ctl-label-format {
+    display: none;
+  }
+  .lbl-long {
+    display: none;
+  }
+  .lbl-short {
+    display: inline;
+  }
+  .inline-seg button {
+    padding: 6px 9px;
+  }
+  .controls-card .switch {
+    width: 40px;
+    height: 24px;
+  }
+  .controls-card .switch .track::before {
+    width: 18px;
+    height: 18px;
+  }
+  .controls-card .switch input:checked + .track::before {
+    transform: translateX(16px);
   }
 }
 #feedbackPop h3 {
