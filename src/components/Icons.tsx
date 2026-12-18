@@ -65,6 +65,14 @@ export function ShareIcon() {
   );
 }
 
+export function FeedbackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke}>
+      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z" />
+    </svg>
+  );
+}
+
 export function BellIcon() {
   return (
     <svg viewBox="0 0 24 24" {...stroke}>
@@ -124,6 +132,16 @@ export function ReplayIcon() {
     <svg viewBox="0 0 24 24" {...stroke}>
       <polyline points="1 4 1 10 7 10" />
       <path d="M3.51 15a9 9 0 1 0 .49-5.36L1 10" />
+    </svg>
+  );
+}
+
+export function MenuIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke}>
+      <line x1="4" y1="7" x2="20" y2="7" />
+      <line x1="4" y1="12" x2="20" y2="12" />
+      <line x1="4" y1="17" x2="20" y2="17" />
     </svg>
   );
 }

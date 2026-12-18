@@ -11,6 +11,9 @@ import AppearancePopover from "./components/AppearancePopover";
 import ExportPopover from "./components/ExportPopover";
 import RemindersPopover from "./components/RemindersPopover";
 import AgendaPopover from "./components/AgendaPopover";
+import FeedbackPopover from "./components/FeedbackPopover";
+import MenuPopover from "./components/MenuPopover";
+import { FeedbackIcon } from "./components/Icons";
 import Toast from "./components/Toast";
 import { useCalendar } from "./hooks/useCalendar";
 import { isBusyAt } from "./lib/calendar";
@@ -41,7 +44,7 @@ import {
 
 const { config: INITIAL, isEmbed: IS_EMBED, hadUrlCfg: HAD_URL_CFG } = getInitial();
 
-type Pop = "none" | "palette" | "export" | "reminders" | "agenda";
+type Pop = "none" | "palette" | "export" | "reminders" | "agenda" | "feedback" | "menu";
 
 export default function App() {
   const [config, setConfig] = useState<Config>(INITIAL);
@@ -415,7 +418,7 @@ export default function App() {
     const interacting = () => {
       if (openPopRef.current !== "none") return true;
       const ae = document.activeElement as HTMLElement | null;
-      return !!ae?.closest?.("#topbar, #modeControls, .popover");
+      return !!ae?.closest?.("#topbar, #modeControls, #feedbackBtn, .popover");
     };
     const schedule = () => {
       window.clearTimeout(t);
@@ -507,6 +510,8 @@ export default function App() {
             onFullscreen={fullscreen}
             fullscreenActive={fsActive}
             onToggleExport={() => togglePop("export")}
+            onToggleMenu={() => togglePop("menu")}
+            menuOpen={openPop === "menu"}
           />
 
           <ModeControls
@@ -519,6 +524,21 @@ export default function App() {
             onCdDone={(cdDone) => update({ cdDone })}
             onMessageChange={(message) => update({ message })}
             onReplay={replayMessage}
+            trailing={
+              /* Feedback sits on its own at the right end of the bottom bar,
+                 level with the controls card, out of the busy top bar. It
+                 fades with the bar when idle. */
+              <button
+                id="feedbackBtn"
+                className={"icon-btn" + (openPop === "feedback" ? " on" : "")}
+                title="Send feedback"
+                aria-label="Send feedback"
+                data-pop-trigger
+                onClick={() => togglePop("feedback")}
+              >
+                <FeedbackIcon />
+              </button>
+            }
           />
 
           {openPop === "palette" && (
@@ -586,6 +606,23 @@ export default function App() {
           )}
 
           {openPop === "agenda" && <AgendaPopover cal={cal} />}
+
+          {openPop === "feedback" && <FeedbackPopover />}
+          {openPop === "menu" && (
+            <MenuPopover
+              sound={config.sound}
+              fullscreenActive={fsActive}
+              onToggleSound={toggleSound}
+              onAgenda={() => setOpenPop("agenda")}
+              onAppearance={() => setOpenPop("palette")}
+              onFullscreen={() => {
+                setOpenPop("none");
+                fullscreen();
+              }}
+              onExport={() => setOpenPop("export")}
+              onFeedback={() => setOpenPop("feedback")}
+            />
+          )}
 
           {toast && <Toast title={toast.title} body={toast.body} />}
         </>

@@ -1,9 +1,11 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { Config } from "../lib/config";
 import { ReplayIcon } from "./Icons";
 
 interface Props {
   config: Config;
+  /** Shown at the right end of the bar, level with the card (the feedback button). */
+  trailing?: ReactNode;
   onClockFormat: (f: "12" | "24") => void;
   onClockSeconds: (v: boolean) => void;
   onColonBlink: (v: boolean) => void;
@@ -18,7 +20,7 @@ function ClockControls({ config, onClockFormat, onClockSeconds, onColonBlink }: 
   return (
     <>
       <div className="ctl-group">
-        <span className="ctl-label">Format</span>
+        <span className="ctl-label ctl-label-format">Format</span>
         <div className="seg inline-seg">
           <button
             className={config.clockFormat === "24" ? "active" : ""}
@@ -35,7 +37,10 @@ function ClockControls({ config, onClockFormat, onClockSeconds, onColonBlink }: 
         </div>
       </div>
       <div className="ctl-group">
-        <span className="ctl-label">Seconds</span>
+        <span className="ctl-label">
+          <span className="lbl-long">Seconds</span>
+          <span className="lbl-short">Sec</span>
+        </span>
         <label className="switch">
           <input
             type="checkbox"
@@ -46,7 +51,10 @@ function ClockControls({ config, onClockFormat, onClockSeconds, onColonBlink }: 
         </label>
       </div>
       <div className="ctl-group">
-        <span className="ctl-label">Blink colon</span>
+        <span className="ctl-label">
+          <span className="lbl-long">Blink colon</span>
+          <span className="lbl-short">Blink</span>
+        </span>
         <label className="switch">
           <input
             type="checkbox"
@@ -177,6 +185,7 @@ export default function ModeControls(props: Props) {
         {props.config.mode === "countdown" && <CountdownControls {...props} />}
         {props.config.mode === "message" && <MessageControls {...props} />}
       </div>
+      {props.trailing}
     </div>
   );
 }

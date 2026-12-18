@@ -1958,3 +1958,238 @@ body.embed #stage {
   opacity: 1;
   color: var(--accent);
 }
+
+/* ---------- Feedback (bottom-right corner) ---------- */
+/* Lives inside #modeControls, so it fades with the bar when idle and stays
+   vertically centred on the controls card whatever its height. */
+#feedbackBtn {
+  position: absolute;
+  right: clamp(16px, 3vw, 32px);
+  top: 50%;
+  margin-top: -20px;
+}
+#feedbackPop {
+  position: fixed;
+  right: clamp(16px, 3vw, 32px);
+  bottom: 96px;
+  width: min(360px, calc(100vw - 32px));
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: 18px;
+  padding: 20px;
+  z-index: 26;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  transform-origin: bottom right;
+  animation: pop-in 0.2s ease;
+}
+/* ☰ menu: phones only (see the 560px block below). */
+.menu-btn {
+  display: none;
+}
+#menuPop {
+  position: fixed;
+  top: 64px;
+  right: 12px;
+  min-width: 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: 16px;
+  padding: 8px;
+  z-index: 26;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+  transform-origin: top right;
+  animation: pop-in 0.2s ease;
+}
+.menu-item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ui);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+.menu-item:hover,
+.menu-item:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  outline: none;
+}
+body.light .menu-item:hover,
+body.light .menu-item:focus-visible {
+  background: rgba(0, 0, 0, 0.06);
+}
+.menu-item-icon {
+  display: inline-flex;
+  width: 20px;
+  height: 20px;
+  color: var(--ui-dim);
+}
+.menu-item.on .menu-item-icon {
+  color: var(--accent);
+}
+.menu-item-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Short labels only show on phones (see the 560px block below). */
+.lbl-short {
+  display: none;
+}
+
+/* Narrower screens: the feedback button stops floating at the far right and
+   sits right after the controls card, and the two are centred together so
+   the card gets the full width and stays on one line where it can. */
+@media (max-width: 720px) {
+  #modeControls {
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+  }
+  #modeControls .controls-card {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  #feedbackBtn {
+    position: static;
+    margin-top: 0;
+    flex: none;
+  }
+}
+
+/* Phones: centre the top bar's rows, and tighten the bottom card so the
+   clock options fit on one line next to the feedback button. */
+@media (max-width: 560px) {
+  /* Mode switch on the left; on the right only the break reminder (worth
+     seeing at a glance) and a ☰ menu that holds everything else. */
+  #topbar {
+    gap: 8px;
+    padding: 14px 12px;
+  }
+  #topbar .tools {
+    margin-left: auto;
+    gap: 6px;
+  }
+  #topbar .tools > .in-menu {
+    display: none;
+  }
+  #topbar .menu-btn {
+    display: inline-flex;
+  }
+  #modes button {
+    padding: 7px 8px;
+    font-size: 11px;
+  }
+  /* The pill keeps the time and drops the small caption above it. */
+  .bell-btn.bell-on {
+    padding: 0 5px 0 9px;
+  }
+  .bell-on .bell-cd-wrap {
+    margin-left: 5px;
+  }
+  .bell-cd-label {
+    display: none;
+  }
+  .bell-cd {
+    top: 0;
+  }
+  /* Feedback lives in the menu on phones. */
+  #feedbackBtn {
+    display: none;
+  }
+  #feedbackPop {
+    top: 64px;
+    bottom: auto;
+    transform-origin: top right;
+  }
+  .controls-card {
+    gap: 10px;
+    padding: 8px 10px;
+  }
+  .controls-card .ctl-group {
+    gap: 6px;
+  }
+  .controls-card .ctl-label {
+    font-size: 10px;
+    padding-left: 0;
+  }
+  /* 24h / 12h explains itself; the other two get short names. */
+  .ctl-label-format {
+    display: none;
+  }
+  .lbl-long {
+    display: none;
+  }
+  .lbl-short {
+    display: inline;
+  }
+  .inline-seg button {
+    padding: 6px 9px;
+  }
+  .controls-card .switch {
+    width: 40px;
+    height: 24px;
+  }
+  .controls-card .switch .track::before {
+    width: 18px;
+    height: 18px;
+  }
+  .controls-card .switch input:checked + .track::before {
+    transform: translateX(16px);
+  }
+}
+#feedbackPop h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ui-dim);
+  margin-bottom: 16px;
+  font-weight: 700;
+}
+#feedbackPop form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#feedbackPop textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 110px;
+}
+#feedbackPop .btn-primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+  filter: none;
+  transform: none;
+}
+#feedbackPop .hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.feedback-done {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.feedback-error {
+  color: #ff8a7a;
+}
