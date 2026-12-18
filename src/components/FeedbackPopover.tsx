@@ -30,6 +30,8 @@ export default function FeedbackPopover() {
           subject: "New Flipit feedback",
           from_name: "Flipit",
           message: text,
+          // Which copy of the site it came from (a preview or the live site).
+          site: location.host,
           botcheck: "",
         }),
       });
