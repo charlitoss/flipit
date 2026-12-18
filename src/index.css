@@ -1920,6 +1920,21 @@ body.embed #stage {
   padding: clamp(10px, 4vw, 28px);
 }
 
+/* ---------- Screensaver mode (#…&ss=1) ---------- */
+body.screensaver {
+  overflow: hidden;
+}
+body.screensaver,
+body.screensaver * {
+  cursor: none !important;
+}
+body.screensaver #stage {
+  padding: clamp(24px, 6vw, 96px);
+  background: radial-gradient(120% 90% at 50% -10%, var(--bg-1), var(--bg-0) 70%);
+  transform: translate(var(--ss-x, 0), var(--ss-y, 0));
+  transition: transform 8s ease-in-out;
+}
+
 @media (max-width: 560px) {
   #topbar {
     flex-wrap: wrap;
