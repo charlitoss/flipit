@@ -188,12 +188,16 @@ export function saveState(config: Config, isEmbed: boolean): void {
 export interface Initial {
   config: Config;
   isEmbed: boolean;
+  /** Screensaver link (#…&ss=1): an embed that fills the screen, hides the
+   *  cursor and drifts slowly so nothing sits still long enough to burn in. */
+  isScreensaver: boolean;
   hadUrlCfg: boolean;
 }
 
 export function getInitial(): Initial {
   const hash = parseHash();
-  const isEmbed = hash.e === "1";
+  const isScreensaver = hash.ss === "1";
+  const isEmbed = hash.e === "1" || isScreensaver;
   const urlCfg = hash.s ? decodeCfg(hash.s) : null;
   const loaded = isEmbed ? {} : loadState();
   const config: Config = { ...DEFAULT_CONFIG, ...loaded, ...(urlCfg || {}) };
@@ -204,7 +208,7 @@ export function getInitial(): Initial {
   }
   delete (config as unknown as Record<string, unknown>).theme;
   if (!isEmbed) applyReminderDefault(config);
-  return { config, isEmbed, hadUrlCfg: !!urlCfg };
+  return { config, isEmbed, isScreensaver, hadUrlCfg: !!urlCfg };
 }
 
 // Break reminders are on by default (every 45 min). A visitor who has never

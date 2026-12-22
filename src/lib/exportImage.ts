@@ -65,7 +65,7 @@ function contentDims(config: Config): { W: number; H: number } {
 }
 
 // Strings shown in the Export popover.
-export function buildExport(config: Config): { link: string; embed: string } {
+export function buildExport(config: Config): { link: string; embed: string; screensaver: string } {
   const link = shareURL(config);
   const { W, H } = contentDims(config);
   const ew = 640;
@@ -74,7 +74,9 @@ export function buildExport(config: Config): { link: string; embed: string } {
     config,
     "&e=1"
   )}" width="${ew}" height="${eh}" style="border:0;border-radius:16px;max-width:100%" title="Flipit" loading="lazy"></iframe>`;
-  return { link, embed };
+  // Full-screen, chrome-free and cursor-free: paste into a web-page screensaver.
+  const screensaver = shareURL(config, "&ss=1");
+  return { link, embed, screensaver };
 }
 
 // ---------- Split-flap board ----------

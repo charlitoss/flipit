@@ -3,6 +3,7 @@ import { useState } from "react";
 interface Props {
   link: string;
   embed: string;
+  screensaver: string;
   onDownload: () => void;
 }
 
@@ -33,7 +34,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   );
 }
 
-export default function ExportPopover({ link, embed, onDownload }: Props) {
+export default function ExportPopover({ link, embed, screensaver, onDownload }: Props) {
   return (
     <div id="exportPop" className="popover">
       <h3>Export &amp; Share</h3>
@@ -46,6 +47,15 @@ export default function ExportPopover({ link, embed, onDownload }: Props) {
         <div className="export-label">Embed widget</div>
         <div className="code-box">{embed}</div>
         <CopyButton text={embed} label="Copy embed code" />
+      </div>
+      <div className="export-section">
+        <div className="export-label">Screensaver</div>
+        <div className="code-box">{screensaver}</div>
+        <CopyButton text={screensaver} label="Copy screensaver link" />
+        <div className="hint">
+          Full screen, no cursor, gently drifts to protect your display. Paste it into a
+          web-page screensaver: WebViewScreenSaver on Mac, Lively Wallpaper on Windows.
+        </div>
       </div>
       <div className="export-section">
         <div className="export-label">Image</div>

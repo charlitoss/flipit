@@ -20,6 +20,7 @@ The split-flap mechanism is a small, framework-agnostic TypeScript engine (imper
 - **Feedback** — a speech-bubble button opens a one-field form; messages are emailed to the site owner through [Web3Forms](https://web3forms.com). The destination address lives in Web3Forms, not in this repo: set `VITE_WEB3FORMS_KEY` (the access key Web3Forms emails you) in the Vercel project's environment variables and redeploy. Without it the form says feedback isn't set up
 - **Export & share**
   - **Shareable link** — the full display state is encoded into a short URL (`#s=…`)
+  - **Screensaver link** — the same URL with `&ss=1`: full screen, no cursor, and a slow drift every minute to protect against burn-in. Paste it into a web-page screensaver (WebViewScreenSaver on macOS, Lively Wallpaper on Windows)
   - **Embed widget** — copy-paste `<iframe>` that renders a clean, chrome-free board (the link's `&e=1` flag)
   - **Image** — download the board as a PNG (drawn to canvas, retina resolution)
 - **On-screen controls** — each mode's settings live in a bar on the page (no menus to dig through). All controls are hidden by default and reveal on mouse movement, then fade away when idle (kiosk mode); they stay put while you're interacting with them.
