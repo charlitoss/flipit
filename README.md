@@ -140,6 +140,7 @@ src/
     palettes.ts         The 10 color palettes
     fonts.ts            The board font catalog (Google Fonts)
     config.ts           Types, defaults, URL encode/decode, persistence
+    clipboard.ts        Copy text, reporting whether it worked
     exportImage.ts      Canvas PNG export + share/embed string building
     sound.ts            WebAudio mechanical tick
     chars.ts            Character set + flutter helpers

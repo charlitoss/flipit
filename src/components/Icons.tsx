@@ -65,6 +65,42 @@ export function ShareIcon() {
   );
 }
 
+export function LinkIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke}>
+      <path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7" />
+      <path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7" />
+    </svg>
+  );
+}
+
+export function CodeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke}>
+      <polyline points="16 18 22 12 16 6" />
+      <polyline points="8 6 2 12 8 18" />
+    </svg>
+  );
+}
+
+export function DownloadIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke}>
+      <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+      <polyline points="8 11 12 15 16 11" />
+      <line x1="12" y1="15" x2="12" y2="3" />
+    </svg>
+  );
+}
+
+export function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" {...stroke}>
+      <polyline points="4 12.5 9.5 18 20 7" />
+    </svg>
+  );
+}
+
 export function FeedbackIcon() {
   return (
     <svg viewBox="0 0 24 24" {...stroke}>
